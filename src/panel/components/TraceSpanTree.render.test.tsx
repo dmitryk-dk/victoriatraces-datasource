@@ -7,8 +7,10 @@ import type { Trace, TraceSpan } from '../types';
 const TRACE_ID = 't';
 
 // The waterfall is virtualized, and the virtualizer sizes its viewport from
-// offsetHeight, which jsdom pins at 0 — leaving every row unrendered. Report a
-// screenful so the rows under test actually mount.
+// the element's layout box, which jsdom pins at 0 — leaving every row
+// unrendered. Report a screenful so the rows under test actually mount.
+// @tanstack/virtual-core reads clientHeight for the viewport (it used
+// offsetHeight before 3.19) and still offsetHeight for rows, so stub both.
 const VIEWPORT_PX = 800;
 
 beforeAll(() => {
@@ -27,11 +29,21 @@ beforeAll(() => {
     configurable: true,
     get: () => 1024,
   });
+  Object.defineProperty(HTMLElement.prototype, 'clientHeight', {
+    configurable: true,
+    get: () => VIEWPORT_PX,
+  });
+  Object.defineProperty(HTMLElement.prototype, 'clientWidth', {
+    configurable: true,
+    get: () => 1024,
+  });
 });
 
 afterAll(() => {
   delete (HTMLElement.prototype as unknown as Record<string, unknown>).offsetHeight;
   delete (HTMLElement.prototype as unknown as Record<string, unknown>).offsetWidth;
+  delete (HTMLElement.prototype as unknown as Record<string, unknown>).clientHeight;
+  delete (HTMLElement.prototype as unknown as Record<string, unknown>).clientWidth;
 });
 
 function span(
