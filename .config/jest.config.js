@@ -7,6 +7,10 @@ module.exports = {
     'react-inlinesvg': path.resolve(__dirname, 'jest', 'mocks', 'react-inlinesvg.tsx'),
     '@openfeature/web-sdk': path.resolve(__dirname, 'jest', 'mocks', 'openfeature.js'),
     '@openfeature/react-sdk': path.resolve(__dirname, 'jest', 'mocks', 'openfeature-react.js'),
+    // The d3-* packages now ship their default entry as `.mjs`, which jest
+    // always treats as native ESM and refuses to `require()` from the CJS
+    // builds of @grafana/data. Point at the UMD bundle each one also publishes.
+    '^(d3-[a-z-]+)$': path.resolve(__dirname, '..', 'node_modules', '$1', 'dist', '$1.min.js'),
   },
   modulePaths: ['<rootDir>/src'],
   // The Docker frontend build keeps its own node_modules in the repo. Without
